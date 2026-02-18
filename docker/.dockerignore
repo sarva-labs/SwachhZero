@@ -1,0 +1,87 @@
+# Version control
+.git
+.gitignore
+.github
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+
+# Virtual environments
+venv/
+ENV/
+env/
+.env
+.venv
+
+# IDE specific files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Docker
+.dockerignore
+Dockerfile*
+docker-compose*.yml
+
+# Documentation
+docs/
+*.md
+LICENSE
+CHANGELOG.md
+
+# Data and notebooks
+data/
+notebooks/
+*.ipynb
+
+# Terraform
+deploy/terraform/
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# Kubernetes/Helm
+deploy/helm/
+*.yaml
+!configs/*.yaml
+
+# Local development
+.editorconfig
+.pre-commit-config.yaml
+setup-dev.sh
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+tmp/
+temp/
+.DS_Store

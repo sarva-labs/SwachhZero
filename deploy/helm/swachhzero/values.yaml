@@ -1,0 +1,346 @@
+# Default values for SwachhZero Helm chart
+# This is a YAML-formatted file.
+
+# Global configuration
+global:
+  imageRegistry: ""  # Override to use a custom registry
+  imagePullPolicy: IfNotPresent
+  nameOverride: ""
+  fullnameOverride: ""
+  namespace: swachhzero
+  environment: production
+  labels:
+    app: swachhzero
+
+# API service configuration
+api:
+  enabled: true
+  image:
+    repository: swachhzero/api
+    tag: latest
+  replicas: 2
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 80
+    targetMemoryUtilizationPercentage: 80
+  env:
+    LOG_LEVEL: INFO
+  envFrom:
+    - configMapRef:
+        name: swachhzero-config
+    - secretRef:
+        name: swachhzero-secrets
+  livenessProbe:
+    httpGet:
+      path: /api/health
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /api/health
+      port: http
+    initialDelaySeconds: 5
+    periodSeconds: 10
+  service:
+    type: ClusterIP
+    port: 8000
+    annotations: {}
+  podAnnotations: {}
+  podSecurityContext:
+    fsGroup: 1000
+  securityContext:
+    runAsUser: 1000
+    runAsNonRoot: true
+    readOnlyRootFilesystem: true
+    allowPrivilegeEscalation: false
+
+# Frontend service configuration
+frontend:
+  enabled: true
+  image:
+    repository: swachhzero/frontend
+    tag: latest
+  replicas: 2
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 80
+  env:
+    NODE_ENV: production
+  livenessProbe:
+    httpGet:
+      path: /api/health
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /api/health
+      port: http
+    initialDelaySeconds: 5
+    periodSeconds: 10
+  service:
+    type: ClusterIP
+    port: 3000
+    annotations: {}
+  podAnnotations: {}
+  podSecurityContext:
+    fsGroup: 1001
+  securityContext:
+    runAsUser: 1001
+    runAsNonRoot: true
+    readOnlyRootFilesystem: true
+    allowPrivilegeEscalation: false
+
+# Worker service configuration
+worker:
+  enabled: true
+  image:
+    repository: swachhzero/worker
+    tag: latest
+  replicas: 2
+  concurrency: 4
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 80
+    targetMemoryUtilizationPercentage: 80
+  env:
+    LOG_LEVEL: INFO
+  envFrom:
+    - configMapRef:
+        name: swachhzero-config
+    - secretRef:
+        name: swachhzero-secrets
+  podAnnotations: {}
+  podSecurityContext:
+    fsGroup: 1000
+  securityContext:
+    runAsUser: 1000
+    runAsNonRoot: true
+    readOnlyRootFilesystem: true
+    allowPrivilegeEscalation: false
+
+# PostgreSQL configuration
+postgresql:
+  enabled: true
+  auth:
+    username: swachhzero
+    password: ""  # Will be auto-generated if not provided
+    database: swachhzero
+  primary:
+    persistence:
+      enabled: true
+      size: 10Gi
+    resources:
+      requests:
+        cpu: 500m
+        memory: 512Mi
+      limits:
+        cpu: 1000m
+        memory: 1Gi
+  postgresqlExtendedConf:
+    maxConnections: 200
+  postgresqlDataDir: /bitnami/postgresql/data
+  image:
+    repository: postgis/postgis
+    tag: 16-3.4
+
+# TimescaleDB configuration
+timescaledb:
+  enabled: true
+  auth:
+    username: swachhzero
+    password: ""  # Will be auto-generated if not provided
+    database: swachhzero_timeseries
+  primary:
+    persistence:
+      enabled: true
+      size: 20Gi
+    resources:
+      requests:
+        cpu: 500m
+        memory: 1Gi
+      limits:
+        cpu: 2000m
+        memory: 2Gi
+
+# Redis configuration
+redis:
+  enabled: true
+  auth:
+    password: ""  # Will be auto-generated if not provided
+  master:
+    persistence:
+      enabled: true
+      size: 8Gi
+    resources:
+      requests:
+        cpu: 200m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+
+# Neo4j configuration
+neo4j:
+  enabled: true
+  auth:
+    password: ""  # Will be auto-generated if not provided
+  persistence:
+    enabled: true
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+
+# Kafka configuration
+kafka:
+  enabled: true
+  replicaCount: 3
+  persistence:
+    enabled: true
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+
+# MinIO configuration
+minio:
+  enabled: true
+  auth:
+    rootUser: swachhzero
+    rootPassword: ""  # Will be auto-generated if not provided
+  persistence:
+    enabled: true
+    size: 50Gi
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+
+# MLflow configuration
+mlflow:
+  enabled: true
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# Monitoring configuration
+monitoring:
+  prometheus:
+    enabled: true
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
+    persistence:
+      enabled: true
+      size: 10Gi
+  grafana:
+    enabled: true
+    adminPassword: ""  # Will be auto-generated if not provided
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 200m
+        memory: 256Mi
+    persistence:
+      enabled: true
+      size: 5Gi
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+  hosts:
+    - host: api.swachhzero.earth
+      paths:
+        - path: /
+          pathType: Prefix
+          service: api
+    - host: swachhzero.earth
+      paths:
+        - path: /
+          pathType: Prefix
+          service: frontend
+  tls:
+    - secretName: swachhzero-tls
+      hosts:
+        - api.swachhzero.earth
+        - swachhzero.earth
+
+# Service account configuration
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+# RBAC configuration
+rbac:
+  create: true
+
+# Network policy configuration
+networkPolicy:
+  enabled: true
+  ingressRules:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+      ports:
+        - port: 8000
+          protocol: TCP
+        - port: 3000
+          protocol: TCP

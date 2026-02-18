@@ -1,0 +1,14 @@
+apiVersion: v2
+name: swachhzero
+description: AI Platform for Planetary Well-Being
+version: 0.1.0
+appVersion: "0.1.0"
+type: application
+keywords:
+  - ai
+  - climate
+  - earth-observation
+  - sustainability
+maintainers:
+  - name: SwachhZero Team
+    url: https://swachhzero.earth

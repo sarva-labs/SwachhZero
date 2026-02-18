@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "swachhzero.fullname" . }}-config
+  labels:
+    {{- include "swachhzero.labels" . | nindent 4 }}
+data:
+  # Environment configuration
+  ENVIRONMENT: {{ .Values.global.environment | quote }}
+  LOG_LEVEL: {{ .Values.api.env.LOG_LEVEL | default "INFO" | quote }}
+  
+  # Database configuration
+  POSTGRES_HOST: {{ .Release.Name }}-postgresql
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: {{ .Values.postgresql.auth.database | quote }}
+  
+  # TimescaleDB configuration
+  TIMESCALEDB_HOST: {{ .Release.Name }}-timescaledb
+  TIMESCALEDB_PORT: "5432"
+  TIMESCALEDB_DB: {{ .Values.timescaledb.auth.database | quote }}
+  
+  # Redis configuration
+  REDIS_HOST: {{ .Release.Name }}-redis-master
+  REDIS_PORT: "6379"
+  
+  # Neo4j configuration
+  NEO4J_URI: bolt://{{ .Release.Name }}-neo4j:7687
+  
+  # MinIO configuration
+  MINIO_ENDPOINT: {{ .Release.Name }}-minio:9000
+  
+  # Kafka configuration
+  KAFKA_BOOTSTRAP_SERVERS: {{ .Release.Name }}-kafka:9092
+  
+  # MLflow configuration
+  MLFLOW_TRACKING_URI: http://{{ .Release.Name }}-mlflow:5000

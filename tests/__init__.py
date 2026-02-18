@@ -1,0 +1,1 @@
+"""SwachhZero test suite."""

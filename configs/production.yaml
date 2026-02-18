@@ -1,0 +1,18 @@
+# SwachhZero Production Configuration
+environment: production
+debug: false
+log_level: WARNING
+
+database:
+  pool_size: 50
+  pool_overflow: 25
+
+api:
+  workers: 8
+  rate_limit_per_minute: 120
+
+ml:
+  device: cuda
+  mixed_precision: true
+  default_batch_size: 64
+  num_workers: 8

@@ -1,0 +1,34 @@
+# SwachhZero Default Configuration
+app_name: SwachhZero
+environment: development
+debug: false
+log_level: INFO
+
+database:
+  postgres_dsn: postgresql+asyncpg://swachhzero:swachhzero@localhost:5432/swachhzero
+  timescale_dsn: postgresql+asyncpg://swachhzero:swachhzero@localhost:5433/timeseries
+  redis_dsn: redis://localhost:6379/0
+  neo4j_uri: bolt://localhost:7687
+  pool_size: 20
+
+storage:
+  endpoint: http://localhost:9000
+  bucket_raw: swachhzero-raw
+  bucket_processed: swachhzero-processed
+  bucket_models: swachhzero-models
+
+kafka:
+  bootstrap_servers: localhost:9092
+  schema_registry_url: http://localhost:8081
+
+ml:
+  device: auto
+  mixed_precision: true
+  default_batch_size: 32
+  num_workers: 4
+
+api:
+  host: 0.0.0.0
+  port: 8000
+  workers: 4
+  rate_limit_per_minute: 60

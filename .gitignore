@@ -1,0 +1,79 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+dist/
+build/
+*.egg-info/
+*.egg
+.eggs/
+.venv/
+venv/
+env/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+
+# Node
+node_modules/
+.next/
+out/
+.turbo/
+
+# Data & Models
+data/raw/
+data/processed/
+data/interim/
+models/checkpoints/
+models/artifacts/
+*.h5
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.tflite
+*.parquet
+*.zarr/
+*.nc
+*.tif
+*.tiff
+
+# Environment
+.env
+.env.local
+.env.production
+*.pem
+*.key
+
+# IDE
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+docker-compose.override.yml
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfvars
+
+# DVC
+/data/*.dvc
+
+# Roo AI
+.roo/
+
+# Private files
+private/

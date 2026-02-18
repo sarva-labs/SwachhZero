@@ -1,0 +1,111 @@
+version: '3.8'
+
+services:
+  # Development overrides for API service
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+      target: builder  # Use the builder stage for development
+    volumes:
+      - ./src:/app/src:delegated
+      - ./tests:/app/tests:delegated
+      - ./pyproject.toml:/app/pyproject.toml
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+      - RELOAD=true
+    command: uvicorn swachhzero.api.app:create_app --factory --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+      - "5678:5678"  # For debugger
+
+  # Development overrides for Frontend service
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+      target: deps  # Use the deps stage for development
+    volumes:
+      - ./src/frontend:/app:delegated
+      - /app/node_modules
+      - /app/.next
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    command: npm run dev
+    ports:
+      - "3000:3000"
+
+  # Development overrides for Worker service
+  worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.worker
+      target: builder  # Use the builder stage for development
+    volumes:
+      - ./src:/app/src:delegated
+      - ./tests:/app/tests:delegated
+      - ./pyproject.toml:/app/pyproject.toml
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+    command: watchmedo auto-restart --directory=./src --pattern=*.py --recursive -- celery -A swachhzero.tasks.worker worker --loglevel=info --concurrency=2
+
+  # Development resource limits for PostgreSQL
+  postgres:
+    environment:
+      - POSTGRES_HOST_AUTH_METHOD=trust
+    command: postgres -c shared_buffers=256MB -c max_connections=100
+    
+  # Development resource limits for TimescaleDB
+  timescaledb:
+    environment:
+      - POSTGRES_HOST_AUTH_METHOD=trust
+    command: postgres -c shared_buffers=256MB -c max_connections=100
+
+  # Development resource limits for Redis
+  redis:
+    command: redis-server --save 60 1 --loglevel warning --maxmemory 256mb
+
+  # Development resource limits for Neo4j
+  neo4j:
+    environment:
+      - NEO4J_dbms_memory_heap_max__size=512M
+      - NEO4J_dbms_memory_pagecache_size=256M
+
+  # Development configuration for MinIO
+  minio:
+    environment:
+      - MINIO_BROWSER=on
+    command: server /data --console-address ":9001"
+
+  # Development configuration for Kafka
+  kafka:
+    environment:
+      - KAFKA_CFG_NUM_PARTITIONS=1
+      - KAFKA_CFG_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_CFG_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_CFG_TRANSACTION_STATE_LOG_MIN_ISR=1
+
+  # Development configuration for MLflow
+  mlflow:
+    volumes:
+      - ./mlruns:/mlruns
+
+  # Development configuration for Prometheus
+  prometheus:
+    volumes:
+      - ./deploy/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=15d'
+      - '--web.enable-lifecycle'
+
+  # Development configuration for Grafana
+  grafana:
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_DISABLE_LOGIN_FORM=true

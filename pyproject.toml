@@ -1,0 +1,172 @@
+[build-system]
+requires = ["hatchling>=1.21.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "swachhzero"
+version = "0.1.0"
+description = "AI Platform for Planetary Well-Being — Multi-modal Earth observation, prediction, and policy optimization"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.12"
+authors = [
+    {name = "SwachhZero Contributors", email = "swachhzero@googlegroups.com"}
+]
+keywords = ["climate", "earth-observation", "ai", "sustainability", "planetary-health", "foundation-model"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: GIS",
+]
+
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.34.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "sqlalchemy>=2.0.36",
+    "alembic>=1.14.0",
+    "celery[redis]>=5.4.0",
+    "redis>=5.2.0",
+    "httpx>=0.28.0",
+    "numpy>=2.2.0",
+    "pandas>=2.2.0",
+    "geopandas>=1.0.0",
+    "xarray>=2024.11.0",
+    "rasterio>=1.4.0",
+    "shapely>=2.0.0",
+    "pyproj>=3.7.0",
+    "netCDF4>=1.7.0",
+    "zarr>=3.0.0",
+    "dask[complete]>=2024.12.0",
+    "polars>=1.17.0",
+    "pyarrow>=18.0.0",
+    "structlog>=24.4.0",
+    "opentelemetry-api>=1.29.0",
+    "opentelemetry-sdk>=1.29.0",
+    "prometheus-client>=0.21.0",
+    "click>=8.1.0",
+    "rich>=13.9.0",
+    "tenacity>=9.0.0",
+    "pyyaml>=6.0.0",
+]
+
+[project.optional-dependencies]
+ml = [
+    "torch>=2.5.0",
+    "torchvision>=0.20.0",
+    "torchaudio>=2.5.0",
+    "jax[cuda12]>=0.4.38",
+    "flax>=0.10.0",
+    "optax>=0.2.4",
+    "transformers>=4.47.0",
+    "datasets>=3.2.0",
+    "safetensors>=0.4.0",
+    "accelerate>=1.2.0",
+    "einops>=0.8.0",
+    "timm>=1.0.0",
+    "segmentation-models-pytorch>=0.3.0",
+    "pytorch-lightning>=2.4.0",
+    "torchmetrics>=1.6.0",
+    "wandb>=0.19.0",
+    "mlflow>=2.19.0",
+]
+federated = [
+    "flwr[simulation]>=1.13.0",
+    "tenseal>=0.3.0",
+    "opacus>=1.5.0",
+]
+geo = [
+    "planetary-computer>=1.0.0",
+    "pystac-client>=0.8.0",
+    "stackstac>=0.5.0",
+    "odc-stac>=0.3.0",
+    "leafmap>=0.40.0",
+]
+streaming = [
+    "confluent-kafka>=2.6.0",
+    "faust-streaming>=0.11.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "pytest-xdist>=3.5.0",
+    "pytest-benchmark>=5.1.0",
+    "hypothesis>=6.120.0",
+    "factory-boy>=3.3.0",
+    "faker>=33.0.0",
+    "respx>=0.22.0",
+    "mypy>=1.13.0",
+    "ruff>=0.8.0",
+    "pre-commit>=4.0.0",
+    "bandit>=1.8.0",
+    "safety>=3.2.0",
+]
+docs = [
+    "mkdocs-material>=9.5.0",
+    "mkdocstrings[python]>=0.27.0",
+    "mkdocs-gen-files>=0.5.0",
+    "mkdocs-literate-nav>=0.6.0",
+]
+all = ["swachhzero[ml,federated,geo,streaming,dev,docs]"]
+
+[project.urls]
+Homepage = "https://swachhzero.earth"
+Documentation = "https://docs.swachhzero.earth"
+Repository = "https://github.com/swachhzero/swachhzero"
+"Bug Tracker" = "https://github.com/swachhzero/swachhzero/issues"
+
+[project.scripts]
+swachhzero = "swachhzero.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/swachhzero"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "ANN", "B", "A", "COM", "C4", "DTZ", "ISC", "ICN", "PIE", "PT", "RSE", "RET", "SLF", "SIM", "TID", "TCH", "ARG", "PTH", "ERA", "PL", "TRY", "FLY", "PERF", "RUF"]
+ignore = ["ANN101", "ANN102", "ANN401", "TRY003", "COM812", "ISC001"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["swachhzero"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-ra -q --strict-markers --tb=short"
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "e2e: End-to-end tests",
+    "slow: Slow tests",
+    "gpu: Tests requiring GPU",
+]
+
+[tool.coverage.run]
+source = ["src/swachhzero"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.",
+]
